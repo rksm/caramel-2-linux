@@ -1,0 +1,8 @@
+torch>=2.5
+safetensors>=0.4.5
+tokenizers==0.22.2
+numpy>=2.0
+scipy>=1.15
+soundfile>=0.13.1
+pyloudnorm>=0.1.1
+huggingface-hub>=0.28

@@ -9,7 +9,7 @@ It preserves the upstream macOS experience:
 - Same CLI (`caramel.py`), Python API (`CaramelEngine.generate` and `CaramelEngine.stream`), and local web UI (`web.py` on port 7860)
 - Runs on **NVIDIA CUDA**, **AMD ROCm**, and **Linux CPU** via PyTorch (with a Nix flake for zero-setup NixOS use, plus `setup.sh` for `uv`)
 
-## Quick start on NixOS (e.g. `storm`)
+## Quick start on NixOS
 
 ### 1. Download weights (~2.4 GB, once)
 
@@ -24,7 +24,7 @@ By default, running inside a checkout stores weights in `./weights` and WAV file
 Pick the flake app matching your hardware:
 
 ```bash
-# NVIDIA GPU (CUDA, recommended if Storm has an NVIDIA GPU)
+# NVIDIA GPU (CUDA)
 nix run .#caramel-cuda -- "Hey, um... I'm Caramel, running on Linux."
 
 # AMD GPU (ROCm)
@@ -59,7 +59,7 @@ nix run .#web-rocm
 nix run .#web
 ```
 
-Open `http://127.0.0.1:7860`. To expose it on a Tailscale address (e.g. on `storm`), pass `--host <tailscale-ip> --port 7860`.
+Open `http://127.0.0.1:7860`. To expose it on a LAN or Tailscale address, pass `--host <ip> --port 7860`.
 
 ## Quick start on non-Nix Linux (`uv`)
 
@@ -90,7 +90,7 @@ for chunk in engine.stream("Hey, um... this is streaming from Linux!", voice="ca
 ## Notes on PyTorch vs MLX on Linux
 
 - **PyTorch (this harness)** works cleanly on NixOS with zero `nix-ld` / FHS hacks across NVIDIA CUDA (`torchWithCuda`), AMD ROCm (`torchWithRocm`), and CPU (`torch`). On AVX2-only CPUs (without AVX-512 BF16 / AMX), it automatically uses `float32`; on CUDA/ROCm GPUs it uses `bfloat16` (or `float16` on older GPUs).
-- **Upstream MLX on Linux**: `mlx` in `nixpkgs` is CPU-only and substantially slower on CPU than PyTorch (over 15x slower in our test on `agent-4`). PyPI offers `mlx[cuda]` (`mlx-cuda-12` / `mlx-cuda-13`) for NVIDIA GPUs, which requires a FHS/`nix-ld` environment on NixOS and does not support AMD GPUs.
+- **Upstream MLX on Linux**: `mlx` in `nixpkgs` is CPU-only and substantially slower on CPU than PyTorch (over 15x slower in our Linux CPU benchmarks). PyPI offers `mlx[cuda]` (`mlx-cuda-12` / `mlx-cuda-13`) for NVIDIA GPUs, which requires a FHS/`nix-ld` environment on NixOS and does not support AMD GPUs.
 
 ## License
 

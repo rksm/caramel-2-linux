@@ -55,10 +55,11 @@ def default_weights_dir() -> Path:
     cwd_weights = Path.cwd() / "weights"
     if (cwd_weights / "model.safetensors").exists():
         return cwd_weights
-    if not IN_NIX_STORE:
-        return ROOT / "weights"
     xdg_data = Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local" / "share"))
-    return xdg_data / "caramel-2" / "weights"
+    xdg_weights = xdg_data / "caramel-2" / "weights"
+    if (xdg_weights / "model.safetensors").exists() or IN_NIX_STORE:
+        return xdg_weights
+    return ROOT / "weights"
 
 
 def default_out_dir() -> Path:
@@ -625,8 +626,8 @@ class CaramelAcousticModel(nn.Module):
                 consumed.update((gk, uk))
             elif not k.endswith((".self_attn.k_proj.weight", ".self_attn.v_proj.weight", ".mlp.up_proj.weight")):
                 fused[k] = renamed[k]
-        self.load_state_dict(fused, strict=True)
-        self.to(device=device)
+        self.load_state_dict(fused, strict=True, assign=True)
+        self.to(device=device, dtype=dtype)
         # Keep rotary tables in fp32 for precision
         for mod in self.modules():
             if isinstance(mod, RotaryTable):

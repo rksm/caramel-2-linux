@@ -19,6 +19,7 @@
             config = {
               allowUnfree = true;
               cudaSupport = true;
+              nvidia.acceptLicense = true;
             };
           };
           pkgsRocm = import nixpkgs {
@@ -123,6 +124,7 @@
             config = {
               allowUnfree = true;
               cudaSupport = true;
+              nvidia.acceptLicense = true;
             };
           };
           pkgsRocm = import nixpkgs {
